@@ -1,15 +1,20 @@
 import './App.css';
 import { useState, useRef, useEffect } from 'react';
-import {
-  AppBar,
-  Toolbar,
-  Button,
-  Stack,
+import { 
+  AppBar, 
+  Toolbar, 
+  IconButton, 
+  Stack, 
+  Button, 
+  useMediaQuery,
+  Box,
+  Menu,
   createTheme,
   ThemeProvider,
-  Box,
-  IconButton
+  MenuItem,
+  Typography
 } from '@mui/material';
+import MenuIcon from '@mui/icons-material/Menu';
 // Using MUI icon instead
 import { NoteContext } from './contexts/NoteContext';
 import { TasksContext } from './contexts/TasksContext';
@@ -21,6 +26,7 @@ import Pomodoro from './components/Pomodor';
 import Notes from './components/Notes';
 import Tost from './components/Tost';
 import AboutMeFooter from './components/About';
+
 
 
 const theme = createTheme({
@@ -118,53 +124,86 @@ function App() {
       opacity: 0.3
     }} />
   );
+        // Then in your component:
+const [anchorEl, setAnchorEl] = useState(null);
+const isMobile = useMediaQuery('(max-width:900px)');
+const open = Boolean(anchorEl);
+
+const handleMenuOpen = (event) => {
+  setAnchorEl(event.currentTarget);
+};
+
+const handleMenuClose = () => {
+  setAnchorEl(null);
+};
+
 
   return (
     <ThemeProvider theme={theme}>
       <Tost open={openTost} message={message} onClose={() => setOpenTost(false)} />
-      
-      <AppBar position="sticky" sx={{
-        bgcolor: 'rgba(93, 78, 96, 0.9)',
-        backdropFilter: 'blur(10px)',
-        boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
-        borderBottom: '1px solid rgba(255,247,243,0.1)'
-      }}>
-        <Toolbar sx={{ justifyContent: 'space-between' }}>
-          <IconButton 
-            onClick={() => scrollToRef(homeRef, 'home')}
-            sx={{ p: 0 }}
-          >
-            <IconButton 
-  onClick={() => scrollToRef(homeRef, 'home')}
-  sx={{ p: 0 }}
->
-  <img 
-    src="/images/logoBrain.png"
-    style={{
-      height: '2rem',
-      width: 'auto',
-      transition: 'transform 0.3s ease',
-      '&:hover': {
-        transform: 'scale(1.1)'
-      }
-    }}
-    alt="App Logo"
-  />
-</IconButton>
-          </IconButton>
-          
-          <Stack direction="row" spacing={1} sx={{ ml: 'auto' }}>
-            {[
-              { id: 'home', label: 'Home' },
-              { id: 'todo', label: 'To-Do' },
-              { id: 'notes', label: 'Notes' },
-              { id: 'pomo', label: 'Pomodoro' },
-              { id: 'weather', label: 'Weather' },
-              { id: 'about', label: 'About' }
-            ].map((section) => (
-              <Button
-                key={section.id}
-                onClick={() => scrollToRef(
+
+
+<AppBar position="sticky" sx={{
+  bgcolor: 'rgba(93, 78, 96, 0.9)',
+  backdropFilter: 'blur(10px)',
+  boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+  borderBottom: '1px solid rgba(255,247,243,0.1)'
+}}>
+  <Toolbar sx={{ 
+    justifyContent: 'space-between',
+    px: isMobile ? 2 : 4
+  }}>
+    <IconButton 
+      onClick={() => scrollToRef(homeRef, 'home')}
+      sx={{ p: 0, '&:hover img': { transform: 'scale(1.1)' } }}
+    >
+      <img 
+        src="/images/logoBrain.png"
+        style={{
+          height: '2rem',
+          width: 'auto',
+          transition: 'transform 0.3s ease'
+        }}
+        alt="App Logo"
+      />
+    </IconButton>
+    
+    {isMobile ? (
+      <>
+        <IconButton
+          size="large"
+          edge="end"
+          color="inherit"
+          onClick={handleMenuOpen}
+          sx={{ ml: 'auto' }}
+        >
+          <MenuIcon />
+        </IconButton>
+        <Menu
+          anchorEl={anchorEl}
+          open={open}
+          onClose={handleMenuClose}
+          PaperProps={{
+            sx: {
+              bgcolor: 'rgba(93, 78, 96, 0.95)',
+              backdropFilter: 'blur(20px)',
+              minWidth: '200px',
+              border: '1px solid rgba(255,247,243,0.1)'
+            }
+          }}
+        >
+          {[
+            { id: 'home', label: 'Home' },
+            { id: 'todo', label: 'To-Do' },
+            { id: 'notes', label: 'Notes' },
+            { id: 'pomo', label: 'Pomodoro' },
+            { id: 'weather', label: 'Weather' },
+            { id: 'about', label: 'About' }
+          ].map((section) => (
+            <MenuItem
+              key={section.id}
+              onClick={() => {
+                scrollToRef(
                   {
                     home: homeRef,
                     todo: todoRef,
@@ -174,41 +213,88 @@ function App() {
                     about: aboutRef
                   }[section.id],
                   section.id
-                )}
-                sx={{
-                  color: activeSection === section.id ? 'accent.main' : 'primary.contrastText',
-                  textTransform: 'none',
-                  fontWeight: 500,
-                  minWidth: 0,
-                  px: 2,
-                  position: 'relative',
-                  fontSize: '0.9rem',
-                  '&::after': {
-                    content: '""',
-                    position: 'absolute',
-                    bottom: 0,
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    width: activeSection === section.id ? '80%' : '0%',
-                    height: '2px',
-                    bgcolor: 'accent.main',
-                    transition: 'width 0.3s ease'
-                  },
-                  '&:hover': {
-                    color: 'accent.main',
-                    backgroundColor: 'rgba(244, 211, 94, 0.1)',
-                    '&::after': {
-                      width: '80%'
-                    }
-                  }
-                }}
-              >
-                {section.label}
-              </Button>
-            ))}
-          </Stack>
-        </Toolbar>
-      </AppBar>
+                );
+                handleMenuClose();
+              }}
+              sx={{
+                color: activeSection === section.id ? 'accent.main' : 'primary.contrastText',
+                '&:hover': {
+                  backgroundColor: 'rgba(244, 211, 94, 0.1)'
+                }
+              }}
+            >
+              <Typography variant="body1">{section.label}</Typography>
+              {activeSection === section.id && (
+                <Box sx={{
+                  width: '6px',
+                  height: '6px',
+                  borderRadius: '50%',
+                  bgcolor: 'accent.main',
+                  ml: 1
+                }} />
+              )}
+            </MenuItem>
+          ))}
+        </Menu>
+      </>
+    ) : (
+      <Stack direction="row" spacing={1} sx={{ ml: 'auto' }}>
+        {[
+          { id: 'home', label: 'Home' },
+          { id: 'todo', label: 'To-Do' },
+          { id: 'notes', label: 'Notes' },
+          { id: 'pomo', label: 'Pomodoro' },
+          { id: 'weather', label: 'Weather' },
+          { id: 'about', label: 'About' }
+        ].map((section) => (
+          <Button
+            key={section.id}
+            onClick={() => scrollToRef(
+              {
+                home: homeRef,
+                todo: todoRef,
+                notes: notesRef,
+                pomo: pomoRef,
+                weather: weatherRef,
+                about: aboutRef
+              }[section.id],
+              section.id
+            )}
+            sx={{
+              color: activeSection === section.id ? 'accent.main' : 'primary.contrastText',
+              textTransform: 'none',
+              fontWeight: 500,
+              minWidth: 0,
+              px: 2,
+              position: 'relative',
+              fontSize: '0.9rem',
+              '&::after': {
+                content: '""',
+                position: 'absolute',
+                bottom: 0,
+                left: '50%',
+                transform: 'translateX(-50%)',
+                width: activeSection === section.id ? '80%' : '0%',
+                height: '2px',
+                bgcolor: 'accent.main',
+                transition: 'width 0.3s ease'
+              },
+              '&:hover': {
+                color: 'accent.main',
+                backgroundColor: 'rgba(244, 211, 94, 0.1)',
+                '&::after': {
+                  width: '80%'
+                }
+              }
+            }}
+          >
+            {section.label}
+          </Button>
+        ))}
+      </Stack>
+    )}
+  </Toolbar>
+</AppBar>
 
       <TostContext.Provider value={{ handleClickTost }}>
         <TasksContext.Provider value={{ tasks, setTasks }}>
